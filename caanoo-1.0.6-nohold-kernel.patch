@@ -1,0 +1,68 @@
+diff -ru a/drivers/char/pollux_key.c b/drivers/char/pollux_key.c
+--- a/drivers/char/pollux_key.c	2026-12-19 12:31:07.201000565 +0000
++++ b/drivers/char/pollux_key.c	2026-12-19 12:31:07.220000565 +0000
+@@ -117,7 +117,7 @@
+ 	unsigned long keyValue;  
+ 	unsigned long keyTemp = 0xEB00ff; 
+ 	 
+-	if( !pollux_gpio_getpin(GPIO_HOLD_KEY) ){ 
++	if( 1 /* NOHOLD: hold switch ignored */ ){ 
+ 	    /* JOSYSTICK SDL MAPING */ 
+ 	    keyTemp|=( pollux_gpio_getpin(POLLUX_GPB11) << VK_START); //HOME(START)
+ 	    keyTemp|=( pollux_gpio_getpin(POLLUX_GPC0) << VK_SELECT); //SELECT
+@@ -241,7 +241,7 @@
+         case IOCTL_GET_HOLD_STATUS:    
+             { 
+                 int hold_status; 
+-                hold_status = pollux_gpio_getpin(GPIO_HOLD_KEY); 
++                hold_status = 0; /* NOHOLD */ 
+                 if( copy_to_user((unsigned char*)arg, &hold_status, sizeof(int)) ) 
+ 	                return -EFAULT; 
+             } 
+@@ -311,8 +311,8 @@
+ 			return 0;
+         case IOCTL_GET_PRODUCT_VERSION: 
+             {                 
+-                unsigned int val;
+-              	val = 0x4E3335;
++                unsigned int val;
++              	val = 0x4E3335;
+ 				if( copy_to_user((unsigned char*)arg, &val, sizeof(unsigned int)) ) 
+ 	                return -EFAULT; 
+             } 
+diff -ru a/drivers/haptic/simple_isa1200.c b/drivers/haptic/simple_isa1200.c
+--- a/drivers/haptic/simple_isa1200.c	2026-12-19 12:31:07.208000565 +0000
++++ b/drivers/haptic/simple_isa1200.c	2026-12-19 12:31:07.220000565 +0000
+@@ -542,7 +542,7 @@
+ 	{
+ 		case IOCTL_PLAY_PATTERN:
+ 			dprintk("pattern input\n");
+-			if(pollux_gpio_getpin(GPIO_HOLD_KEY))
++			if(0 /* NOHOLD */)
+ 				break;
+ 			
+ 			if(vib_level == VIB_LEVEL_OFF) {
+diff -ru a/drivers/i2c/chips/ad7993.c b/drivers/i2c/chips/ad7993.c
+--- a/drivers/i2c/chips/ad7993.c	2026-12-19 12:31:07.210000565 +0000
++++ b/drivers/i2c/chips/ad7993.c	2026-12-19 12:31:07.221000565 +0000
+@@ -552,7 +552,7 @@
+ 	}
+ #endif 
+ 
+-	hold_key_val = pollux_gpio_getpin(GPIO_HOLD_KEY);
++	hold_key_val = 0; /* NOHOLD */
+ 	if(hold_key_val) {	//only report HOLD-key status...
+ 		input_report_key(ad->input, N35_BTN_HOLD, hold_key_val);	// II
+ 		return;	
+diff -ru a/drivers/input/touchscreen/pollux_ts/pollux_ts.c b/drivers/input/touchscreen/pollux_ts/pollux_ts.c
+--- a/drivers/input/touchscreen/pollux_ts/pollux_ts.c	2026-12-19 12:31:07.204000565 +0000
++++ b/drivers/input/touchscreen/pollux_ts/pollux_ts.c	2026-12-19 12:31:07.220000565 +0000
+@@ -313,7 +313,7 @@
+ 			{
+ 				if( pendown )
+ 				{
+-					if( (GetPendownDetectLevel()) || (pollux_gpio_getpin(GPIO_HOLD_KEY)) )
++					if( GetPendownDetectLevel() /* NOHOLD */ )
+ 					{
+                         pendown = 0;
+ 		

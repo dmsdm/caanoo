@@ -1,0 +1,5 @@
+Caanoo_v1.0.6_NoHold*/
+*.zip
+_tmp_icons/
+.DS_Store
+__pycache__/
